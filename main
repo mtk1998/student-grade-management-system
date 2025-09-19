@@ -1,0 +1,114 @@
+import json
+
+# File to save student data
+FILENAME = "students.json"
+
+# Load data from file
+def load_data():
+    try:
+        with open(FILENAME, "r") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+    except json.JSONDecodeError:
+        return {}
+
+# Save data to file
+def save_data(data):
+    with open(FILENAME, "w") as file:
+        json.dump(data, file, indent=4)
+
+# Add a new student
+def add_student(students):
+    name = input("Enter student name: ").strip()
+    if name in students:
+        print("Student already exists!")
+    else:
+        students[name] = []
+        print(f"Student {name} added successfully!")
+
+# Add grade for a student
+def add_grade(students):
+    name = input("Enter student name: ").strip()
+    if name not in students:
+        print("Student not found!")
+    else:
+        try:
+            grade = float(input("Enter grade (0-100): "))
+            if 0 <= grade <= 100:
+                students[name].append(grade)
+                print(f"Grade {grade} added for {name}.")
+            else:
+                print("Invalid grade! Must be between 0 and 100.")
+        except ValueError:
+            print("Please enter a valid number.")
+
+# View all students and their grades
+def view_students(students):
+    if not students:
+        print("No students found.")
+        return
+    for name, grades in students.items():
+        avg = sum(grades) / len(grades) if grades else 0
+        print(f"{name}: Grades={grades}, Average={avg:.2f}")
+
+# Update student grades
+def update_student(students):
+    name = input("Enter student name: ").strip()
+    if name not in students:
+        print("Student not found!")
+    else:
+        print(f"Current grades: {students[name]}")
+        students[name] = []
+        n = int(input("How many grades to enter? "))
+        for i in range(n):
+            try:
+                grade = float(input(f"Enter grade {i+1}: "))
+                students[name].append(grade)
+            except ValueError:
+                print("Invalid grade, skipped.")
+        print(f"Grades updated for {name}.")
+
+# Delete a student
+def delete_student(students):
+    name = input("Enter student name: ").strip()
+    if name in students:
+        del students[name]
+        print(f"Student {name} deleted.")
+    else:
+        print("Student not found!")
+
+# Main program loop
+def main():
+    students = load_data()
+
+    while True:
+        print("\n--- Student Grade Management System ---")
+        print("1. Add Student")
+        print("2. Add Grade")
+        print("3. View Students")
+        print("4. Update Student Grades")
+        print("5. Delete Student")
+        print("6. Save & Exit")
+        
+        choice = input("Enter choice: ")
+
+        if choice == "1":
+            add_student(students)
+        elif choice == "2":
+            add_grade(students)
+        elif choice == "3":
+            view_students(students)
+        elif choice == "4":
+            update_student(students)
+        elif choice == "5":
+            delete_student(students)
+        elif choice == "6":
+            save_data(students)
+            print("Data saved. Exiting...")
+            break
+        else:
+            print("Invalid choice, try again!")
+
+if __name__ == "__main__":
+    main()
